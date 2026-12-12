@@ -1,162 +1,94 @@
-# Cosmic Ephemeris developer plugin 0.1.1
+# Cosmic Ephemeris for Claude Code
 
-Use Cosmic calculations from local Codex and Claude Code sessions. Includes
-78 calculation operations, three supplemental operations, a free local schema
-lookup, and guidance for building astrology applications. Requires Node.js 22+
-on PATH (Node.js 24 recommended) and your own Cosmic API key for calculations.
-No npm installation or AI API key is required by the adapter.
+Calculate natal charts, astrocartography, Vedic charts, lunar events and other
+astronomical or astrological data through Cosmic Ephemeris. This plugin provides
+78 calculation operations, three supplemental operations, and a free local
+request-schema lookup. Natal context can return Markdown, JSON or XML.
 
-This is a directly distributed developer package. It is not an approved listing
-in either platform's public directory and does not connect browser-only chats.
+Version 0.1.2 is a Claude directory submission candidate. It is not an approved
+directory listing. Local MCP servers require a Verified submitting organization;
+the directory must validate and review this version before publication.
 
-## Get the package
+## Requirements and setup
 
-Download and inspect the text installer:
+Use a current Claude Code version that supports plugin user configuration, with
+Node.js 22 or newer available on PATH. Node.js 24 is recommended. Install Node
+using the official instructions at https://nodejs.org/en/download.
 
-https://cosmicephemeris.com/downloads/cosmic-ephemeris-plugin-0.1.1.mjs
+Create a Cosmic account at
+https://cosmicephemeris.com/signup.html?source=claude_plugin, or use your existing
+account. This link records signup attribution only, not plugin installation or
+usage telemetry. Create a scoped API key at
+https://cosmicephemeris.com/api-keys.html and choose a bounded monthly key budget.
+For a birth chart, allow `astro:birth-chart`; other operations need their own
+scopes and plan entitlement.
 
-Run it with a new directory as its only argument:
+When enabling the plugin, enter your key in the masked **Cosmic Ephemeris API
+key** configuration field. Claude manages this sensitive setting in its
+credential store. Do not paste a key into chat or place it in a project file,
+command argument, or plugin source. If the setting is unavailable, update your
+Claude client before using this package.
 
-```sh
-node cosmic-ephemeris-plugin-0.1.1.mjs ./cosmic-ephemeris-developer
-```
-
-The installer only extracts bundled plugin files to that directory. It does not
-read credentials, change client settings, download dependencies, or overwrite
-an existing directory. Keep the extracted directory after installation.
-
-## Create a Cosmic account
-
-If you do not already have an account, use the link for your client:
-
-- [Codex signup](https://cosmicephemeris.com/signup.html?source=codex_plugin)
-- [Claude Code signup](https://cosmicephemeris.com/signup.html?source=claude_plugin)
-- [Other developer client](https://cosmicephemeris.com/signup.html?source=developer_plugin)
-
-These links record a referral label when you register. They do not track plugin
-installs or subsequent usage, and do not change your price, quota or access.
-Existing customers can go directly to API keys.
-
-## Set up credentials
-
-Create a scoped key in https://cosmicephemeris.com/api-keys.html and set a
-bounded monthly key budget. For a birth chart, allow `astro:birth-chart`.
-Other operations require their corresponding scopes and plan entitlement.
-
-Supply `COSMICEPHEMERIS_API_KEY` through the environment used to launch the
-coding client. For a Bash terminal, this hidden prompt avoids putting the key
-in shell history; run it yourself, outside the assistant's tool execution:
+For a local pre-publication test, download this repository's source, extract it,
+and launch Claude Code with its plugin directory:
 
 ```sh
-read -r -s -p 'Cosmic API key: ' COSMICEPHEMERIS_API_KEY
-export COSMICEPHEMERIS_API_KEY
-printf '\n'
+claude --plugin-dir /absolute/path/cosmic-ephemeris-plugin
 ```
 
-Launch the client from that same terminal. Other shells can use an equivalent
-secret-manager/environment setup. GUI clients need their host's environment
-configured; they may not inherit terminal variables. Never paste a key into a
-chat, command argument, plugin manifest, project file or browser code.
-
-## Codex
-
-From the directory containing the extracted package:
-
-```sh
-codex plugin marketplace add ./cosmic-ephemeris-developer
-codex plugin add cosmic-ephemeris@cosmic-ephemeris-developer
-codex
-```
-
-Use a new session after installing. If the client does not support plugin
-installation, its direct MCP fallback is:
-
-```sh
-codex mcp add cosmic-ephemeris -- node /absolute/path/cosmic-ephemeris-developer/plugins/cosmic-ephemeris/server.mjs
-```
-
-For that fallback, add `env_vars = ["COSMICEPHEMERIS_API_KEY"]` under
-`[mcp_servers.cosmic-ephemeris]` in your Codex configuration. The fallback loads
-the tools and initialization guidance; it does not install the bundled skill.
-Use one installation method, to avoid duplicate tools.
-
-## Claude Code
-
-```sh
-claude plugin marketplace add ./cosmic-ephemeris-developer
-claude plugin install cosmic-ephemeris@cosmic-ephemeris-developer
-claude
-```
-
-Alternatively, load the plugin directly for one session:
-
-```sh
-claude --plugin-dir /absolute/path/cosmic-ephemeris-developer/plugins/cosmic-ephemeris
-```
-
-Use `/mcp` to inspect the connection. Enable the plugin if requested. Restart
-the client after changing its environment. Do not enable blanket approval for
-metered calls without considering your allowance and key budget.
+Use `/mcp` to inspect the connection. This local server requires a host capable
+of running Node.js; it does not supply calculation tools in browser-only chats.
 
 ## Try it
 
-Start without a billable call:
+Start with a free local lookup:
 
 > Use Cosmic Ephemeris to show the request fields for natal-context and explain
 > how to request Markdown. Do not run a calculation.
 
-Then, if you want one live synthetic calculation:
+For one authorized calculation using synthetic data:
 
 > Use my Cosmic allowance for one birth chart: January 1, 1990, 12:00,
 > America/New_York, latitude 40.7128, longitude -74.006. Explain the returned
 > calculation facts. Do not retry if it fails.
 
-The adapter supplies three tools: `cosmicephemeris_schema`,
-`cosmicephemeris_calculate`, and `cosmicephemeris_symbolic`.
-Schema lookup uses the bundled contract and no network. Calculation inputs are
-sent only to `https://api.cosmicephemeris.com/mcp`; credentials are supplied only
-in its HTTP Authorization header. Redirects and automatic retries are disabled.
-The package contains no telemetry, filesystem tool or arbitrary URL tool.
+The tools are `cosmicephemeris_schema`, `cosmicephemeris_calculate` and
+`cosmicephemeris_symbolic`. Schema lookup reads the bundled JSON contract files
+without sending a request or using Cosmic quota.
 
-## Limits and privacy
+## Execution, data and limits
 
-- Existing plan, scope, budget, account quota and concurrency limits apply.
-- One calculation per adapter process; other processes still need coordination.
-- 256 KiB request limit, 8 MiB response limit, 90-second adapter deadline.
-  Timeout/cancellation/oversized responses may still consume quota. Select only
-  necessary exports for large maps. Use the ordinary SDK for larger responses.
-- The local transport supports MCP initialize-based revisions 2024-11-05,
-  2025-03-26, 2025-06-18 and 2025-11-25. It translates calls to Cosmic's remote
-  stateless 2026-07-28 contract. It does not add OAuth or change the public API.
-- Results enter your coding assistant's conversation and are subject to that
-  provider's data settings. Cosmic's privacy policy applies to API processing.
-- The installer and adapter do not persist keys or calculation results. Your
-  client may retain conversations; avoid unnecessary personal data in examples.
+The plugin starts the bundled, readable `server.mjs` with Node.js. It uses Node's
+built-in libraries only; it does not install packages or download executable
+code. It reads its bundled schema files and the one credential explicitly
+configured for this plugin. It has no filesystem tool or arbitrary URL tool.
 
-API terms: https://cosmicephemeris.com/terms.html
+For calculation calls, the adapter sends the selected operation and user inputs
+only to https://api.cosmicephemeris.com/mcp. Inputs can include personal birth
+dates, times and locations. The configured key is sent only in the HTTP
+Authorization header to that endpoint. Redirects and automatic retries are
+disabled. The response returns to Claude and becomes conversation content.
 
-Privacy: https://cosmicephemeris.com/privacy.html
+The adapter does not persist credentials, calculation inputs or outputs and
+adds no telemetry. Claude manages its credential and conversation storage;
+Cosmic processes API requests under https://cosmicephemeris.com/privacy.html.
+This statement about the adapter is not a claim that Claude or Cosmic retains
+no service data. Use synthetic data for testing and avoid unnecessary personal
+information in conversations.
 
-Support: https://cosmicephemeris.com/contact.html
+Existing Cosmic plan, scope, account quota, key budget and concurrency limits
+apply. Calculations use the account's allowance, including admitted failures.
+There is one active calculation per adapter process, a 256 KiB request limit,
+an 8 MiB response limit and a 90-second deadline. Other processes still need
+coordination. Timeouts or cancellations may consume quota. Select only needed
+map exports; use the ordinary SDK for larger responses.
 
-## Public directory publication
+Calculations and symbolic readings are not scientifically validated predictions
+or professional advice. Distinguish calculated facts from interpretations.
+API use is subject to Cosmic's terms and applicable source-data notices.
 
-The direct package can be tested before buying a Claude subscription for
-directory submission. Publishing is a separate step, subject to review.
-OpenAI currently restricts public local-MCP submissions to approved partners.
-A general remote-directory version would require an interactive OAuth flow;
-Cosmic's machine client-credentials token is not that flow.
-
-## Development
-
-From the Cosmic repository root, with backend dependencies available:
-
-```sh
-node integrations/agent-plugins/build.mjs
-node --test integrations/agent-plugins/plugin.test.mjs
-node integrations/agent-plugins/build.mjs --check
-```
-
-The catalog is generated from the actual gateway tools and public OpenAPI
-contracts. Regenerate after changing either. Bump the package version and
-download filename when releasing changed behavior or request contracts.
+- Documentation: https://cosmicephemeris.com/docs.html
+- Terms: https://cosmicephemeris.com/terms.html
+- Privacy: https://cosmicephemeris.com/privacy.html
+- Support: https://cosmicephemeris.com/contact.html
+- Codex and the separate direct-install package: https://cosmicephemeris.com/docs-plugins.html

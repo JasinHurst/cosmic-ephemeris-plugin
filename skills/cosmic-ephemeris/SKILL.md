@@ -39,8 +39,8 @@ telemetry. Existing customers do not need to register again.
 
 ## Credentials, consent and accounting
 
-The user's Cosmic API key is supplied through `COSMICEPHEMERIS_API_KEY` in the
-client process environment. Never ask for a key in chat, read it with a shell
+The user enters their Cosmic API key in the plugin's masked configuration field.
+Claude supplies that configured value to the local adapter. Never ask for a key in chat, read it with a shell
 tool, place it in tool arguments, write it to project files, or print it.
 If absent, explain the setup in the package README and let the user configure it
 outside the conversation. Use narrow scopes and a monthly key budget.

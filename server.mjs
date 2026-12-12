@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 
-export const VERSION = '0.1.1';
+export const VERSION = '0.1.2';
 const REMOTE = 'https://api.cosmicephemeris.com/mcp';
 const REMOTE_VERSION = '2026-07-28';
 const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
@@ -44,7 +44,7 @@ export function createAdapter({ catalog, apiKey = '', fetchImpl = globalThis.fet
     const { operation, input } = params.arguments;
     const entry = Object.hasOwn(catalog.operations, operation) ? catalog.operations[operation] : null;
     if (!entry || entry.tool !== params.name || !object(input)) throw new RpcError(-32602, 'Unknown operation or invalid input. Use cosmicephemeris_schema.');
-    if (!apiKey || apiKey.startsWith('${')) return result({ error: 'Set COSMICEPHEMERIS_API_KEY in the client environment, then restart the client. Never paste a key into chat.' }, true);
+    if (!apiKey || apiKey.startsWith('${')) return result({ error: 'Configure the Cosmic Ephemeris API key in the masked plugin setting, then reconnect the plugin. Never paste a key into chat.' }, true);
     if (/[\r\n]/u.test(apiKey)) return result({ error: 'The configured credential is invalid. Check it outside chat.' }, true);
     if (busy) return result({ error: 'A calculation is already running in this adapter. Wait for it to finish; this request was not sent.' }, true);
     busy = true;
@@ -192,11 +192,18 @@ export function serve(adapter, input = process.stdin, output = process.stdout) {
   output.on('error', () => adapter.close());
 }
 
+export async function loadCatalog() {
+  const catalog = JSON.parse(await readFile(new URL('./catalog.json', import.meta.url), 'utf8'));
+  const schemaFiles = ["schemas-1.json","schemas-2.json","schemas-3.json"];
+  const chunks = await Promise.all(schemaFiles.map(name => readFile(new URL(name, import.meta.url), 'utf8').then(JSON.parse)));
+  return { ...catalog, schemas: Object.assign({}, ...chunks) };
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     if (Number(process.versions.node.split('.')[0]) < 22) throw new Error('Unsupported runtime');
-    const catalog = JSON.parse(await readFile(new URL('./catalog.json', import.meta.url), 'utf8'));
-    const adapter = createAdapter({ catalog, apiKey: process.env.COSMICEPHEMERIS_API_KEY ?? '' });
+    const catalog = await loadCatalog();
+    const adapter = createAdapter({ catalog, apiKey: process.env.CLAUDE_PLUGIN_OPTION_API_KEY ?? '' });
     serve(adapter);
     process.on('SIGTERM', () => { adapter.close(); process.exit(0); });
     process.on('SIGINT', () => { adapter.close(); process.exit(0); });
