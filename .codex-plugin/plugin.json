@@ -1,0 +1,27 @@
+{
+  "name": "cosmic-ephemeris",
+  "version": "0.1.1",
+  "description": "Build astrology applications with natal charts, astrocartography, Vedic calculations and Markdown context.",
+  "author": {
+    "name": "Cosmic Ephemeris",
+    "url": "https://cosmicephemeris.com"
+  },
+  "homepage": "https://cosmicephemeris.com/docs-mcp.html#developer-plugins",
+  "license": "ISC",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Cosmic Ephemeris",
+    "shortDescription": "Astrology calculations and exact request schemas.",
+    "longDescription": "Build with Cosmic Ephemeris using 78 calculations, supplemental readings, free schema lookup and your own scoped Cosmic API key.",
+    "developerName": "Cosmic Ephemeris",
+    "category": "Developer Tools",
+    "capabilities": [],
+    "websiteURL": "https://cosmicephemeris.com",
+    "privacyPolicyURL": "https://cosmicephemeris.com/privacy.html",
+    "termsOfServiceURL": "https://cosmicephemeris.com/terms.html",
+    "defaultPrompt": "Use Cosmic Ephemeris to explain the natal-context Markdown request fields without running a calculation.",
+    "logo": "./assets/icon.png",
+    "composerIcon": "./assets/icon.png"
+  }
+}
